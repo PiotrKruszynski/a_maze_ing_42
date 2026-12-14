@@ -7,6 +7,6 @@ venv/
 *.egg-info/
 build/
 dist/
-maze.txt
+maze*.txt
 .DS_Store
 

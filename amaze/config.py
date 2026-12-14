@@ -126,7 +126,7 @@ def check_inside(
     x, y = point
     if not 0 <= x < config.width or not 0 <= y < config.height:
         raise ConfigError(
-            f"{name}={x},{y} is out of maze"
+            f"{name}={x},{y} is out of maze "
             f"{config.width}x{config.height}"
         )
 

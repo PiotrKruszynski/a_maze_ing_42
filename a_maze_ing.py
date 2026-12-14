@@ -1,34 +1,37 @@
 #!/usr/bin/env python3
-"""A-Maze-ing — maze generator """
+"""A-Maze-ing - maze generator."""
 
 import sys
 
-from amaze.config import Config, ConfigError, load_config
-
-
-def debug_print(config: Config) -> None:
-    """temporary Config print"""
-    print(f"rozmiar : {config.width}x{config.height}")
-    print(f"entry   : {config.entry}")
-    print(f"exit    : {config.exit}")
-    print(f"perfect : {config.perfect}")
-    print(f"seed    : {config.seed}")
-    print(f"output  : {config.output_file}")
+from amaze.config import ConfigError, load_config
+from amaze.writer import WriteError, write_maze
+from mazegen import MazeGenerator
 
 
 def main(argv: list[str]) -> int:
-    """Return 0 if OK and 1 if not"""
+    """Return 0 if OK and 1 if not."""
     if len(argv) != 2:
         print("usage: python3 a_maze_ing.py config.txt", file=sys.stderr)
         return 1
     try:
         config = load_config(argv[1])
-    except ConfigError as err:
+        maze = MazeGenerator(
+            config.width,
+            config.height,
+            entry=config.entry,
+            exit=config.exit,
+            perfect=config.perfect,
+            seed=config.seed,
+        )
+        maze.generate()
+        write_maze(maze, config.output_file)
+        print(f"Maze written to {config.output_file}")
+    except (ConfigError, WriteError, ValueError) as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1
-    debug_print(config)
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
+    
