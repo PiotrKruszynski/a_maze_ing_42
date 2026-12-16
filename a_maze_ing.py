@@ -4,6 +4,7 @@
 import sys
 
 from amaze.config import ConfigError, load_config
+from amaze.display import WALL_COLORS, draw_maze, print_menu
 from amaze.writer import WriteError, write_maze
 from mazegen import MazeGenerator
 
@@ -25,11 +26,58 @@ def main(argv: list[str]) -> int:
         )
         maze.generate()
         write_maze(maze, config.output_file)
-        print(f"Maze written to {config.output_file}")
     except (ConfigError, WriteError, ValueError) as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1
-    return 0
+
+    show_path = False
+    color_index = 0
+
+    while True:
+        if show_path:
+            shown_path = maze.solution
+        else:
+            shown_path = ""
+        draw_maze(
+            maze.grid,
+            maze.entry,
+            maze.exit,
+            shown_path,
+            WALL_COLORS[color_index],
+        )
+        if not any(15 in row for row in maze.grid):
+            print("Warning: maze too small to draw the '42' pattern")
+        print(f"Maze written to {config.output_file}")
+        print_menu()
+
+        try:
+            choice = input("Choice (1-4): ").strip()
+        except (KeyboardInterrupt, EOFError):
+            print("\nGoodbye!")
+            return 0
+
+        if choice == "1":
+            try:
+                maze = MazeGenerator(
+                    config.width,
+                    config.height,
+                    entry=config.entry,
+                    exit=config.exit,
+                    perfect=config.perfect,
+                    seed=None,
+                )
+                maze.generate()
+                write_maze(maze, config.output_file)
+            except (WriteError, ValueError) as err:
+                print(f"Error: {err}", file=sys.stderr)
+                return 1
+        elif choice == "2":
+            show_path = not show_path
+        elif choice == "3":
+            color_index = (color_index + 1) % len(WALL_COLORS)
+        elif choice == "4":
+            print("Goodbye!")
+            return 0
 
 
 if __name__ == "__main__":
