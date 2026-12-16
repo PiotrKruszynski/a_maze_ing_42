@@ -1,1 +1,1 @@
-"""Warstwa aplikacji A-Maze-ing: config, zapis pliku, render, UI."""
+"""Application layer of A-Maze-ing: config, file saving, future render, UI."""
