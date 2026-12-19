@@ -26,4 +26,4 @@ def write_maze(maze: MazeGenerator, path: str) -> None:
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(format_maze(maze))
     except OSError as err:
-        raise WriteError(f"cannot write {path}: {err.strerror}") from None
+        raise WriteError(f"cannot write {path}: {err.strerror}") from None      

@@ -47,6 +47,10 @@ class MazeGenerator:
         """Initialize the maze generator and validate basic bounds."""
         if width < 2 or height < 2:
             raise ValueError("Maze dimensions must be at least 2x2.")
+        if not perfect and width == 2 and height == 2:
+            raise ValueError(
+                "A 2x2 maze cannot contain two independent loops."
+                )
         self.width = width
         self.height = height
         self.entry = entry
