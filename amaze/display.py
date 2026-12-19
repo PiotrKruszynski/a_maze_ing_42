@@ -7,6 +7,13 @@ EXIT = "\033[41m  " + RESET
 PATH = "\033[43m  " + RESET
 PATTERN = "\033[45m  " + RESET
 
+PATTERN_COLORS = [
+    "\033[48;5;208m",
+    "\033[48;5;201m",
+    "\033[48;5;93m",
+    "\033[48;5;51m",
+]
+
 WALL_COLORS = [
     "\033[47m",
     "\033[44m",
@@ -27,13 +34,15 @@ def draw_maze(
     entry: tuple[int, int],
     exit: tuple[int, int],
     path: str,
-    wall_color: str
+    wall_color: str,
+    pattern_color: str
 ) -> None:
     wall = wall_color + "  " + RESET
+    pattern = pattern_color + "  " + RESET
     height = len(grid)
     width = len(grid[0])
 
-    canvas = []
+    canvas: list[list[str]] = []
     for row in range(2 * height + 1):
         canvas.append([wall] * (2 * width + 1))
 
@@ -42,7 +51,7 @@ def draw_maze(
             cell = grid[y][x]
 
             if cell == 15:
-                canvas[2 * y + 1][2 * x + 1] = PATTERN
+                canvas[2 * y + 1][2 * x + 1] = pattern
             else:
                 canvas[2 * y + 1][2 * x + 1] = EMPTY
 
