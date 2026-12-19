@@ -4,7 +4,7 @@
 import sys
 
 from amaze.config import ConfigError, load_config
-from amaze.display import WALL_COLORS, draw_maze, print_menu
+from amaze.display import PATTERN_COLORS, WALL_COLORS, draw_maze, print_menu
 from amaze.writer import WriteError, write_maze
 from mazegen import MazeGenerator
 
@@ -44,6 +44,7 @@ def main(argv: list[str]) -> int:
             maze.exit,
             shown_path,
             WALL_COLORS[color_index],
+            PATTERN_COLORS[color_index],
         )
         if not any(15 in row for row in maze.grid):
             print("Warning: maze too small to draw the '42' pattern")
