@@ -32,6 +32,7 @@ def main(argv: list[str]) -> int:
 
     show_path = False
     color_index = 0
+    message = ""
 
     while True:
         if show_path:
@@ -50,6 +51,9 @@ def main(argv: list[str]) -> int:
             print("Warning: maze too small to draw the '42' pattern")
         print(f"Maze written to {config.output_file}")
         print_menu()
+        if message:
+            print(message)
+            message = ""
 
         try:
             choice = input("Choice (1-4): ").strip()
@@ -79,6 +83,8 @@ def main(argv: list[str]) -> int:
         elif choice == "4":
             print("Goodbye!")
             return 0
+        else:
+            message = f"Invalid choice {choice}, type a number from 1 to 4"
 
 
 if __name__ == "__main__":
