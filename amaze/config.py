@@ -1,4 +1,4 @@
-"""Reading of config file of A-Maze-ing."""
+"""Read and validate A-Maze-ing configuration files."""
 
 from dataclasses import dataclass
 
@@ -20,12 +20,16 @@ FALSE_WORDS = {"false", "0", "no"}
 
 
 class ConfigError(Exception):
-    """Error in config file"""
+    """Raised when a file cannot be read or contains invalid settings."""
 
 
 @dataclass(frozen=True)
 class Config:
-    """Parameter for Config"""
+    """Store immutable settings for maze generation and file output.
+
+    Entry and exit are zero-based (x, y) coordinates measured from the
+    top-left corner. A seed of None lets Python choose a random seed.
+    """
 
     width: int
     height: int
@@ -37,12 +41,16 @@ class Config:
 
 
 def read_pairs(path: str) -> dict[str, str]:
-    """Read KEY=VALUE and return dict of keys"""
+    """Read KEY=VALUE lines and return text values keyed by uppercase names.
+
+    Ignore blank lines and lines starting with # after trimming whitespace.
+    Report the line number for malformed entries and duplicate keys.
+    """
     try:
         with open(path, "r", encoding="utf-8") as handle:
             lines = handle.readlines()
     except OSError as err:
-        raise ConfigError(f"nie moge otworzyc {path}: {err.strerror}")
+        raise ConfigError(f"Cannot read {path}: {err.strerror}")
 
     pairs: dict[str, str] = {}
     for number, line in enumerate(lines, start=1):
@@ -50,89 +58,98 @@ def read_pairs(path: str) -> dict[str, str]:
         if not text or text.startswith("#"):
             continue
         if "=" not in text:
-            raise ConfigError(f"linia {number}: oczekiwano KEY=VALUE")
+            raise ConfigError(f"Line {number}: expected KEY=VALUE")
         name, _, value = text.partition("=")
         key = name.strip().upper()
         if not key:
-            raise ConfigError(f"linia {number}: pusta nazwa klucza")
+            raise ConfigError(f"Line {number}: missing key name")
         if key in pairs:
-            raise ConfigError(f"linia {number}: {key} juz byl wczesniej")
+            raise ConfigError(f"Line {number}: duplicate key {key}")
         pairs[key] = value.strip()
     return pairs
 
 
 def check_keys(pairs: dict[str, str]) -> None:
-    """Check mandatory keys and look for optional"""
+    """Raise ConfigError for missing required keys or unknown keys."""
     missing = [key for key in MANDATORY_KEYS if key not in pairs]
     if missing:
-        raise ConfigError(f"brak kluczy: {', '.join(missing)}")
+        raise ConfigError(f"Missing required keys: {', '.join(missing)}")
     known = set(MANDATORY_KEYS) | set(OPTIONAL_KEYS)
     unknown = sorted(set(pairs) - known)
     if unknown:
-        raise ConfigError(f"nieznane klucze: {', '.join(unknown)}")
+        raise ConfigError(f"Unknown keys: {', '.join(unknown)}")
 
 
 def as_int(pairs: dict[str, str], key: str) -> int:
-    """change to int"""
+    """Parse the value of the given key as an integer."""
     raw = pairs[key]
     try:
         return int(raw)
     except ValueError:
-        raise ConfigError(f"{key}={raw!r} to nie liczba calkowita") from None
+        raise ConfigError(f"{key}={raw!r} must be an integer") from None
 
 
 def as_coords(pairs: dict[str, str], key: str) -> tuple[int, int]:
-    """Change from x,y to pair of int"""
+    """Parse an x,y value as a pair of integers without checking bounds."""
     raw = pairs[key]
     parts = raw.split(",")
     if len(parts) != 2:
-        raise ConfigError(f"{key}={raw!r} ma miec format x,y")
+        raise ConfigError(f"{key}={raw!r} must use the format x,y")
     try:
         return (int(parts[0]), int(parts[1]))
     except ValueError:
-        raise ConfigError(f"{key}={raw!r} to nie dwie liczby") from None
+        raise ConfigError(f"{key}={raw!r} must contain two integers") from None
 
 
 def as_bool(pairs: dict[str, str], key: str) -> bool:
-    """change key value to bool"""
+    """Parse true/false, yes/no or 1/0 without regard to case."""
     raw = pairs[key]
     word = raw.lower()
     if word in TRUE_WORDS:
         return True
     if word in FALSE_WORDS:
         return False
-    raise ConfigError(f"{key}={raw!r} ma byc True albo False")
+    raise ConfigError(
+        f"{key}={raw!r} must be true, false, yes, no, 1 or 0"
+    )
 
 
 def validate(config: Config) -> None:
-    """Check if making of maze is possibol"""
+    """Validate the maze dimensions, endpoints and output path.
+
+    Require distinct endpoints inside the grid and a nonempty output path.
+    """
     for name, size in (("WIDTH", config.width), ("HEIGHT", config.height)):
         if not MIN_SIDE <= size <= MAX_SIDE:
             raise ConfigError(
-                f"{name}={size} poza zakresem {MIN_SIDE}..{MAX_SIDE}"
+                f"{name}={size} is outside the range {MIN_SIDE}..{MAX_SIDE}"
             )
     check_inside("ENTRY", config.entry, config)
     check_inside("EXIT", config.exit, config)
     if config.entry == config.exit:
-        raise ConfigError("ENTRY i EXIT wskazuja te sama komorke")
+        raise ConfigError("ENTRY and EXIT must refer to different cells")
     if not config.output_file:
-        raise ConfigError("OUTPUT_FILE nie moze byc pusty")
+        raise ConfigError("OUTPUT_FILE cannot be empty")
 
 
 def check_inside(
     name: str, point: tuple[int, int], config: Config
 ) -> None:
-    """Check if point is in maze"""
+    """Raise ConfigError if the named point lies outside the maze."""
     x, y = point
     if not 0 <= x < config.width or not 0 <= y < config.height:
         raise ConfigError(
-            f"{name}={x},{y} is out of maze "
+            f"{name}={x},{y} is outside the maze "
             f"{config.width}x{config.height}"
         )
 
 
 def load_config(path: str) -> Config:
-    """Check config and return validate one"""
+    """Load a UTF-8 configuration file and return validated maze settings.
+
+    The optional SEED defaults to None. Raise ConfigError for file access
+    errors, malformed entries, missing keys or invalid setting values.
+    """
     pairs = read_pairs(path)
     check_keys(pairs)
     config = Config(
