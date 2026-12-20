@@ -73,6 +73,28 @@ class MazeGenerator:
             raise TypeError("Entry coordinates must be integers.")
         if width < 2 or height < 2:
             raise ValueError("Maze dimensions must be at least 2x2.")
+        if exit_pos is None:
+            target_exit = (width - 1, height - 1)
+        else:
+            if not isinstance(exit_pos, tuple) or len(exit_pos) != 2:
+                raise TypeError("Exit must be a 2-tuple of integers.")
+            if (
+                isinstance(exit_pos[0], bool)
+                or not isinstance(exit_pos[0], int)
+            ):
+                raise TypeError("Exit coordinates must be integers.")
+            if (
+                isinstance(exit_pos[1], bool)
+                or not isinstance(exit_pos[1], int)
+            ):
+                raise TypeError("Exit coordinates must be integers.")
+            target_exit = exit_pos
+        if not self.in_bounds(entry[0], entry[1], width, height):
+            raise ValueError("Entry coordinates are outside maze bounds.")
+        if not self.in_bounds(target_exit[0], target_exit[1], width, height):
+            raise ValueError("Exit coordinates are outside maze bounds.")
+        if entry == target_exit:
+            raise ValueError("Entry and exit coordinates must differ.")
         self.width = width
         self.height = height
         self.entry = entry
@@ -155,25 +177,6 @@ class MazeGenerator:
                             "Entry or exit collides with the '42' pattern."
                         )
                     cells.add(pos)
-        for row_idx in range(pat_h):
-            line = STAMP_42[row_idx]
-            for col_idx in range(pat_w):
-                if line[col_idx] == "1":
-                    continue
-                px = off_x + col_idx
-                py = off_y + row_idx
-                free_neighbors = 0
-                for _, dx, dy, _, opp_bit in DIRECTIONS:
-                    nx, ny, _ = step_info(px, py, dx, dy, opp_bit)
-                    if not self.in_bounds(nx, ny, self.width, self.height):
-                        continue
-                    if (nx, ny) not in cells:
-                        free_neighbors += 1
-                if free_neighbors <= 1:
-                    pos = (px, py)
-                    if pos != self.entry and pos != self.exit_pos:
-                        if self.perfect or pos != center:
-                            cells.add(pos)
         return cells
 
     def toggle_wall(

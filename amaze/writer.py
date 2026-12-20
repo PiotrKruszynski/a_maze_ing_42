@@ -15,8 +15,8 @@ def format_maze(maze: MazeGenerator) -> str:
     ]
     lines.append("")
     lines.append(f"{maze.entry[0]},{maze.entry[1]}")
-    lines.append(f"{maze.exit[0]},{maze.exit[1]}")
-    lines.append(maze.solution)
+    lines.append(f"{maze.exit_pos[0]},{maze.exit_pos[1]}")
+    lines.append(maze.solve())
     return "\n".join(lines) + "\n"
 
 
