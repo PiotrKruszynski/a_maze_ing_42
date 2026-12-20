@@ -265,6 +265,11 @@ class MazeGenerator:
                 break
             if not carved:
                 del active[idx]
+        expected = self.width * self.height
+        if len(visited) != expected:
+            raise ValueError(
+                "Maze layout leaves unreachable cells around '42' pattern."
+            )
 
     def count_walls(self, x: int, y: int) -> int:
         """Count how many cardinal walls are closed on cell (x, y)."""
