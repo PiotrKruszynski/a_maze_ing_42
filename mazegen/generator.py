@@ -33,6 +33,11 @@ PATTERN_42: tuple[str, ...] = (
 
 
 class MazeGenerator:
+    """Generate and solve perfect or braided rectangular mazes.
+
+    Call generate() to populate grid with wall masks and store a shortest
+    path in solution. Coordinates use (x, y) and cells use grid[y][x].
+    """
 
     def __init__(
         self,
