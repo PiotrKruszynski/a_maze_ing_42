@@ -37,6 +37,12 @@ def draw_maze(
     wall_color: str,
     pattern_color: str
 ) -> None:
+    """Draw the maze and its endpoints in the terminal using ANSI colours.
+
+    Pass an empty path to hide the solution or a sequence of N, E, S and W
+    moves from the entry to highlight it. The wall and pattern colours
+    control the backgrounds of the walls and the 42 pattern respectively.
+    """
     wall = wall_color + "  " + RESET
     pattern = pattern_color + "  " + RESET
     height = len(grid)
@@ -81,6 +87,7 @@ def draw_maze(
 
 
 def print_menu() -> None:
+    """Print the numbered maze controls without reading user input."""
     print()
     print("=== A-Maze-ing ===")
     print("1. Generate a new maze")
