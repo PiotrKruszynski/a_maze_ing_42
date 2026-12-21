@@ -56,22 +56,23 @@ open_to_the_east = not cell & 2
 ```
 
 `maze.solve()` returns the shortest route from entry to exit as a string of
-`N`, `E`, `S` and `W`. `generate()` already calls it and stores the result in
-`maze.solution`.
+`N`, `E`, `S` and `W` (or `""` if no route exists)..
 
 ```python
 print(maze.solution)      # 'EESENEEESENEE...'
 ```
 
-`maze.pattern_cells()` returns the set of `(x, y)` cells that form the "42"
-figure. They stay sealed and the generator never carves through them. On a
-grid too small to hold the figure the set is empty and a message goes to
-standard error.
+`maze.stamp` holds the set of `(x, y)` cells that form the "42" figure after
+`generate()` runs. They stay sealed and the generator never carves through
+them. On a grid too small to hold the figure the set is empty and a message
+goes to standard error.
 
 ## Errors
 
-`ValueError` on invalid dimensions, on an entry or exit outside the grid or on
-one of the "42" cells, and when no route between entry and exit exists.
+`maze.stamp` holds the set of `(x, y)` cells that form the "42" figure after
+`generate()` runs. They stay sealed and the generator never carves through
+them. On a grid too small to hold the figure the set is empty and a message
+goes to standard error.
 
 ## License
 

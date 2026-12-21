@@ -181,27 +181,31 @@ python3 -m pip install ./mazegen-1.0.0-py3-none-any.whl
 
 The following example works independently of the configuration parser,
 terminal display and output writer.
-
 ```python
 from mazegen import EAST, MazeGenerator
 
-maze = MazeGenerator(20, 15, entry=(0, 0), exit=(19, 14),
-                     perfect=False, seed=42)
+maze = MazeGenerator(
+    20,
+    15,
+    entry=(0, 0),
+    exit_pos=(19, 14),
+    perfect=False,
+    seed=42,
+)
 maze.generate()
 
 x, y = maze.entry
 print(maze.grid[y][x])
 print("Can move east?", not (maze.grid[y][x] & EAST))
-print(maze.solution)
+print(maze.solve())
 ```
 
-Pass width and height first. The remaining arguments are keyword-only.
-Entry defaults to the top left, exit to the bottom right, `perfect` to
-`False` and `seed` to `None`. Call `generate()` before reading the grid.
-It updates the object in place. Coordinates use `(x, y)`, while indexing
-uses `grid[y][x]`. The saved route is available as `maze.solution` and
-`maze.solve()` computes it again. See the [package guide](mazegen/README.md)
-for additional examples and error handling.
+Pass `width` and `height` first; `entry`, `exit_pos`, `seed`, and `perfect`
+accept positional or keyword arguments. Entry defaults to `(0, 0)`,
+`exit_pos` to `(width - 1, height - 1)`, `seed` to `None`, and `perfect` to
+`False`. Call `generate()` before reading `maze.grid`. It updates the object
+in place. Coordinates use `(x, y)`, while indexing uses `grid[y][x]`. Call
+`maze.solve()` to obtain the shortest path as an `N`/`E`/`S`/`W` string.
 
 ## Testing
 

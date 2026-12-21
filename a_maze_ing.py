@@ -20,7 +20,7 @@ def main(argv: list[str]) -> int:
             config.width,
             config.height,
             entry=config.entry,
-            exit=config.exit,
+            exit_pos=config.exit,
             perfect=config.perfect,
             seed=config.seed,
         )
@@ -36,13 +36,13 @@ def main(argv: list[str]) -> int:
 
     while True:
         if show_path:
-            shown_path = maze.solution
+            shown_path = maze.solve()
         else:
             shown_path = ""
         draw_maze(
             maze.grid,
             maze.entry,
-            maze.exit,
+            maze.exit_pos,
             shown_path,
             WALL_COLORS[color_index],
             PATTERN_COLORS[color_index],
@@ -67,7 +67,7 @@ def main(argv: list[str]) -> int:
                     config.width,
                     config.height,
                     entry=config.entry,
-                    exit=config.exit,
+                    exit_pos=config.exit,
                     perfect=config.perfect,
                     seed=None,
                 )
